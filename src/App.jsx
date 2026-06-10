@@ -3,12 +3,16 @@ import ExamSet2 from "./exams/outsystems-mobile-exam-set2.jsx";
 import ExamSet3 from "./exams/outsystems-mobile-exam-set3.jsx";
 import ExamSet4 from "./exams/outsystems-mobile-exam-set4.jsx";
 import ExamSet5 from "./exams/outsystems-mobile-exam-set5.jsx";
+import ExamSet6 from "./exams/outsystems-mobile-exam-set6.jsx";
+import ExamSet7 from "./exams/outsystems-mobile-exam-set7.jsx";
 
 const sets = [
   { id: 2, label: "Set 2", Component: ExamSet2 },
-  { id: 3, label: "Set 3 (verificado)", Component: ExamSet3 },
+  { id: 3, label: "Set 3", Component: ExamSet3 },
   { id: 4, label: "Set 4", Component: ExamSet4 },
   { id: 5, label: "Set 5 (diagramas)", Component: ExamSet5 },
+  { id: 6, label: "Set 6", Component: ExamSet6 },
+  { id: 7, label: "Set 7", Component: ExamSet7 },
 ];
 
 export default function App() {

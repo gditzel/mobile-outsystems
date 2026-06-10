@@ -189,11 +189,11 @@ const questions = [
     diagram: <LocalEntityDiagram />,
     options: [
       "A. CustomerId — Identifier types are not supported in Local Entities",
-      "B. Photo — Binary Data is not supported in Local Storage; convert to Base64 Text or store the file path instead",
-      "C. Amount — Decimal type is not supported in Local Storage",
+      "B. Amount — Decimal type is not supported in Local Storage",
+      "C. Photo — Binary Data is not supported in Local Storage; convert to Base64 Text or store the file path instead",
       "D. Description — Text attributes must have a max length defined in Local Storage"
     ],
-    correct: 1,
+    correct: 2,
     explanation: "Binary Data is NOT a supported attribute type in Local Entities (SQLite / IndexedDB).\n\nThe Photo attribute must be handled differently:\n• Option 1: Convert image to Base64 Text before saving → store as Text attribute\n• Option 2: Save the image to the device filesystem and store only the URI/path as Text\n\nAll other attributes are fine:\n• Identifier types (like CustomerId) → ✅ supported\n• Decimal → ✅ supported\n• Text → ✅ supported (no mandatory max length in local entities)\n\nThis is a classic exam trap — the ⚠️ attribute is obvious once you know Binary Data is excluded.",
   },
   {
@@ -204,12 +204,12 @@ const questions = [
     question: "Look at the OnScrollEnding action flow below. The developer reports the list sometimes shows a blank page at the end instead of stopping. What is the bug?",
     diagram: <InfiniteScrollDiagram />,
     options: [
-      "A. RefreshData should be called before incrementing MaxRecords",
-      "B. The If condition is inverted — it should be Count > MaxRecords to stop, not Count < MaxRecords",
-      "C. The If condition is correct but MaxRecords should be reset to 0 instead of incremented",
-      "D. There is no bug in this diagram — the blank page happens when True/False branches are swapped (stop on full page, increment on partial page)"
+      "A. There is no bug in this diagram — the blank page happens when True/False branches are swapped (stop on full page, increment on partial page)",
+      "B. RefreshData should be called before incrementing MaxRecords",
+      "C. The If condition is inverted — it should be Count > MaxRecords to stop, not Count < MaxRecords",
+      "D. The If condition is correct but MaxRecords should be reset to 0 instead of incremented"
     ],
-    correct: 3,
+    correct: 0,
     explanation: "The diagram shows the CORRECT pattern:\n• If Count < MaxRecords → True → End (fewer records than requested = no more data)\n• If Count = MaxRecords → False → increment MaxRecords → RefreshData\n\nThe condition expression is correct. The 'blank page at the end' bug happens when developers wire the branches backwards:\n• Stopping when Count = MaxRecords (full page)\n• Incrementing when Count < MaxRecords (partial page)\n\nThat causes one extra fetch returning 0 or fewer rows, showing an empty list state.\n\nKey takeaway: verify both the condition AND which branch is True vs False in the flow diagram.",
   },
   {
@@ -221,11 +221,11 @@ const questions = [
     diagram: <SyncFlowDiagram />,
     options: [
       "A. TriggerOfflineDataSync() — this blocks the UI",
-      "B. OfflineDataSync() — calling it directly bypasses the sync queue and does not fire sync events",
-      "C. SyncOrders() — individual entity syncs should not be called directly",
-      "D. ServerDataSync() — it can only be called from the server"
+      "B. SyncOrders() — individual entity syncs should not be called directly",
+      "C. ServerDataSync() — it can only be called from the server",
+      "D. OfflineDataSync() — calling it directly bypasses the sync queue and does not fire sync events"
     ],
-    correct: 1,
+    correct: 3,
     explanation: "Verified — OutSystems Sync Framework Reference:\n'Do not call OfflineDataSync to start the sync unless you want to block the flow execution and you do not need to trigger the sync events.'\n\nCalling OfflineDataSync() directly:\n• Blocks the action flow (synchronous)\n• Does NOT fire OnSyncStart, OnSyncDone, OnSyncError events\n• Bypasses the sync queue\n• The user sees no feedback while waiting\n\nAlways use TriggerOfflineDataSync() instead:\n• Runs asynchronously in the background\n• Fires all sync lifecycle events\n• Manages the queue correctly\n• Non-blocking for the UI",
   },
   {
@@ -254,10 +254,10 @@ const questions = [
     options: [
       "A. Change A (New screen added) classified as Hotpatch — this should be Full Upgrade",
       "B. Change D (App icon updated) classified as Full Upgrade — this should be Hotpatch",
-      "C. Change E (Client action modified) classified as Hotpatch — this should be Full Upgrade",
-      "D. None — all six changes are classified correctly"
+      "C. None — all six changes are classified correctly",
+      "D. Change E (Client action modified) classified as Hotpatch — this should be Full Upgrade"
     ],
-    correct: 3,
+    correct: 2,
     explanation: "All six changes in the diagram are classified CORRECTLY:\n\n✅ Hotpatch (OTA) — no new build needed:\n• Change A: New screen → UI/web resource only\n• Change C: Button color → style/theme change\n• Change E: Client action modified → client-side logic\n\n✅ Full Upgrade (new MABS build required):\n• Change B: Camera plugin added → Extensibility Configurations\n• Change D: App icon → Extensibility Configurations\n• Change F: Splash screen → Extensibility Configurations\n\nThe correct answer is D — all classifications are right. This tests whether you know the Full Upgrade triggers (Extensibility Configurations) vs Hotpatch (web resources only).\n\nTrap: app icon and splash screen look like visual/UI changes but they live in the native shell layer, not in web resources.",
   },
   // ── OFFLINE Scenarios ──────────────────────────────────────────────────────
@@ -268,12 +268,12 @@ const questions = [
     topicColor: "#0D4F7A",
     question: "A mobile app shows a list of work orders fetched from a local entity. The user is offline and opens the app. Which statement is TRUE?",
     options: [
-      "A. The screen shows an error because the aggregate cannot run without a server connection",
-      "B. The list displays correctly — aggregates on local entities run on the device and do not require network access",
+      "A. The list displays correctly — aggregates on local entities run on the device and do not require network access",
+      "B. The screen shows an error because the aggregate cannot run without a server connection",
       "C. The screen loads but the list is empty because local entities are cleared when offline",
       "D. The app redirects to a login screen because authentication requires connectivity"
     ],
-    correct: 1,
+    correct: 0,
     explanation: "Local Entities are stored on the device (SQLite). Aggregates reading from them run entirely on the device — no network required.\n\nWhen offline:\n• ✅ Screen renders normally\n• ✅ Local entity aggregates run and return data\n• ✅ Client-side logic executes\n• ❌ Server Actions fail\n• ❌ REST/SOAP calls fail\n\nLocal data persists between app sessions and is available regardless of network state. This is the entire point of Local Storage — to enable a functional offline experience.\n\nThe only way the list would be empty is if it was never synced from the server in the first place.",
   },
   {
@@ -330,11 +330,11 @@ const questions = [
     question: "An app uses the Read-Only Optimized sync pattern. What attribute is typically added to the server entity to support this pattern?",
     options: [
       "A. A Boolean 'IsSynced' attribute set to True after each sync",
-      "B. A DateTime or Integer 'UpdatedOn' / 'Version' timestamp attribute used to filter only changed records since the last sync",
-      "C. A Text 'SyncStatus' attribute with values 'Pending', 'Synced', 'Error'",
+      "B. A Text 'SyncStatus' attribute with values 'Pending', 'Synced', 'Error'",
+      "C. A DateTime or Integer 'UpdatedOn' / 'Version' timestamp attribute used to filter only changed records since the last sync",
       "D. No extra attribute is needed — OutSystems handles delta detection automatically"
     ],
-    correct: 1,
+    correct: 2,
     explanation: "Read-Only Optimized pattern requires a mechanism to identify which records changed since the last sync.\n\nThe standard approach:\n• Add a DateTime attribute (e.g. UpdatedOn) or Integer version counter to the server entity\n• The server sets this automatically on every Create/Update\n• During sync, the device sends the timestamp of its last successful sync\n• The server query filters: WHERE UpdatedOn > LastSyncTimestamp\n• Only changed records are returned — drastically reducing data transfer\n\nThe device stores the last sync timestamp locally (in a Client Variable or Local Entity) and sends it with each sync request.\n\nOutSystems does NOT handle delta detection automatically — the developer must implement this pattern explicitly.",
   },
   // ── MOBILE PLUGINS ────────────────────────────────────────────────────────
@@ -361,11 +361,11 @@ const questions = [
     question: "A developer wants to use biometric authentication (fingerprint/Face ID) in an OutSystems mobile app. Which is the correct approach?",
     options: [
       "A. Use the built-in OutSystems Login action — it supports biometrics by default",
-      "B. Use the Biometrics Plugin from the Forge — first call IsAvailable(), then request biometric authentication and handle both success and failure outcomes",
-      "C. Use the KeyStore Plugin — it handles both secure storage and biometric auth in one step",
-      "D. Biometric authentication is only available in PWA, not in native mobile apps"
+      "B. Use the KeyStore Plugin — it handles both secure storage and biometric auth in one step",
+      "C. Biometric authentication is only available in PWA, not in native mobile apps",
+      "D. Use the Biometrics Plugin from the Forge — first call IsAvailable(), then request biometric authentication and handle both success and failure outcomes"
     ],
-    correct: 1,
+    correct: 3,
     explanation: "Biometric authentication in OutSystems:\n• Use the Biometrics Plugin (or TouchID/FaceID plugin) from the Forge\n• Available for native mobile apps only (not PWA)\n\nCorrect implementation pattern:\n1. Call IsAvailable() → check if biometrics are supported and enrolled\n2. If True → call the authentication action\n3. Handle Success = True → grant access\n4. Handle Success = False → show error or fallback (PIN, password)\n\nThe built-in Login action uses username/password — it has no biometric support.\nThe KeyStore Plugin handles secure storage only — not authentication UI.\n\nBiometrics are particularly useful for:\n• Offline authentication when server is unavailable\n• Quick re-authentication after app resume\n• Adding a second factor to standard login",
   },
   // ── LOGIC ─────────────────────────────────────────────────────────────────
@@ -376,12 +376,12 @@ const questions = [
     topicColor: "#27AE60",
     question: "A list shows items from a local entity. MaxRecords starts at 20. After the user scrolls to the end 3 times, MaxRecords is 80 and the aggregate returns 73 records. What should happen next?",
     options: [
-      "A. Increment MaxRecords to 100 and refresh — there might be more records",
-      "B. Stop loading — 73 < 80 means fewer records came back than requested, so the end of the list has been reached",
+      "A. Stop loading — 73 < 80 means fewer records came back than requested, so the end of the list has been reached",
+      "B. Increment MaxRecords to 100 and refresh — there might be more records",
       "C. Reset MaxRecords to 20 and start over from the beginning",
       "D. Call TriggerOfflineDataSync() to fetch more records from the server"
     ],
-    correct: 1,
+    correct: 0,
     explanation: "Infinite scroll end detection:\n\nRule: if Count < MaxRecords → end of list reached → STOP.\n\nIn this case:\n• MaxRecords = 80\n• Aggregate returned 73 records\n• 73 < 80 → the database has no more records to return\n\nStopping here is correct. Incrementing MaxRecords to 100 would just run the aggregate again and still return 73 records — wasting a query.\n\nOptional UX improvements when stopping:\n• Disable or hide the scroll loading indicator\n• Show a 'No more items' message at the bottom of the list\n• The List widget's HasScrolledToBottom property can also be used to control UI state",
   },
   {
@@ -407,11 +407,11 @@ const questions = [
     question: "A developer previews a mobile app in Chrome (desktop browser target in Service Studio). They want to inspect the contents of a local entity table. Where can they find it?",
     options: [
       "A. Service Studio Debugger tab → Variables panel → Local Storage section",
-      "B. Chrome DevTools → Application tab → WebSQL → <ModuleName> → tables with OSUSR_ prefix",
-      "C. Service Center → Monitoring → Local Storage",
-      "D. Chrome DevTools → Network tab → filter by 'sqlite'"
+      "B. Service Center → Monitoring → Local Storage",
+      "C. Chrome DevTools → Network tab → filter by 'sqlite'",
+      "D. Chrome DevTools → Application tab → WebSQL → <ModuleName> → tables with OSUSR_ prefix"
     ],
-    correct: 1,
+    correct: 3,
     explanation: "Verified — OutSystems Advanced Mobile App Troubleshooting Using Chrome doc:\n'While previewing your mobile app in the (desktop) Chrome browser, open Chrome Developer Tools → Application tab → WebSQL/<YourModuleName>. Expand to show local entities. Select one to view its data. Tables for local entities have an OSUSR_ prefix, OutSystems tables have OSSYS_ prefix.'\n\nThis only works in the Chrome browser preview (desktop target) — NOT on a real device.\n\nFor a real Android device:\n• Use the Stetho Plugin → exposes SQLite to Chrome DevTools via USB\n\nFor iOS:\n• Safari Web Inspector does not expose SQLite directly — use Stetho equivalent or logging\n\nThe Service Studio debugger does NOT show raw SQLite table contents.",
   },
   // ── NATIVE APP GENERATION ─────────────────────────────────────────────────
@@ -438,11 +438,11 @@ const questions = [
     question: "After publishing a new version of a mobile app with only client-side changes, a user opens the app and continues using it without interruption. A few minutes later, they navigate to another screen and see the new UI. What OutSystems mechanism caused this?",
     options: [
       "A. The user manually updated the app from the app store",
-      "B. The Seamless Upgrade (hotpatch) — new resources were cached in the background and applied on the next navigation event",
-      "C. The app re-downloaded itself from the server in the foreground",
-      "D. The OutSystems server pushed a forced restart to the device"
+      "B. The app re-downloaded itself from the server in the foreground",
+      "C. The OutSystems server pushed a forced restart to the device",
+      "D. The Seamless Upgrade (hotpatch) — new resources were cached in the background and applied on the next navigation event"
     ],
-    correct: 1,
+    correct: 3,
     explanation: "Verified — OutSystems Mobile App Update Scenarios doc:\n'After detecting that a new version is available, the app starts caching all the new resources in the background. Once the app caches the resources, the next navigation event triggers the update.'\n\nSeamless Upgrade flow:\n1. App detects new version on server (checked during normal operation)\n2. New JS/HTML/CSS resources downloaded silently in background\n3. User continues using the old version — no interruption\n4. User navigates to another screen → new version activates\n5. User sees new UI with zero friction\n\nThis is one of OutSystems' most powerful mobile features — zero-downtime client-side updates that don't require user action or app store approval.",
   },
   // ── OFFLINE > Modeling ────────────────────────────────────────────────────
@@ -453,12 +453,12 @@ const questions = [
     topicColor: "#2980B9",
     question: "A developer wants to encrypt ALL data stored in the local entity SQLite database, not just specific fields. What is the correct approach in OutSystems?",
     options: [
-      "A. Set the 'Encrypted' property to True on each Local Entity in Service Studio",
-      "B. Use the Ciphered Local Storage Plugin from the Forge — it enables 256-bit AES encryption of the entire local database",
+      "A. Use the Ciphered Local Storage Plugin from the Forge — it enables 256-bit AES encryption of the entire local database",
+      "B. Set the 'Encrypted' property to True on each Local Entity in Service Studio",
       "C. Local Storage is always encrypted by the OS on modern devices — no extra steps needed",
       "D. Use the KeyStore Plugin — it encrypts all local entities automatically when installed"
     ],
-    correct: 1,
+    correct: 0,
     explanation: "Verified — OutSystems security documentation + OWASP OutSystems article:\n'The platform does not encrypt any local data by default. The Ciphered Local Storage Plugin is capable of encrypting an entire database with 256-bit AES encryption.'\n\nOptions for local data security:\n• Ciphered Local Storage Plugin (Forge): encrypts the entire SQLite DB — best for apps with lots of sensitive data\n• KeyStore Plugin (Forge): stores small secrets securely (credentials, tokens) — not for bulk data\n• JS encryption: encrypt individual fields before writing — flexible but complex\n\nImportant: encrypting the entire database has a performance overhead on read/write operations — evaluate whether field-level encryption is sufficient.\n\nThe OS does NOT automatically encrypt SQLite databases at the app level — this is the developer's responsibility.",
   },
   {

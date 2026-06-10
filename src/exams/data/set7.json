@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "category": "Offline",
+    "topic": "Modeling Local Storage Data",
+    "topicColor": "#2980B9",
+    "question": "Where is local entity data physically stored when the same OutSystems mobile app runs as a PWA in a browser?",
+    "options": [
+      "A. In a SQLite database, same as the native app",
+      "B. In the browser's localStorage key-value store",
+      "C. In IndexedDB in the browser",
+      "D. On the OutSystems server, cached by the browser"
+    ],
+    "correct": 2,
+    "explanation": "Local storage physical location:\n- Native mobile app (Android/iOS): SQLite database on device\n- PWA (browser): IndexedDB\n\nCordova plugins (camera, barcode) do NOT work in PWA."
+  },
+  {
+    "id": 2,
+    "category": "Offline",
+    "topic": "Modeling Local Storage Data",
+    "topicColor": "#2980B9",
+    "question": "A developer wants to pre-load 500 product records into a Local Entity before the first app launch. Can they use 'Bootstrap from Excel' like with server entities?",
+    "options": [
+      "A. No - Local Entities cannot be bootstrapped from Excel; data must come from sync or direct client-side writes",
+      "B. Yes - the Bootstrap from Excel option works for both server and local entities",
+      "C. Yes, but only for Local Entities with fewer than 100 attributes",
+      "D. Yes, by exporting the server entity to Excel and importing into Local Storage"
+    ],
+    "correct": 0,
+    "explanation": "Local Entities cannot be bootstrapped from Excel.\n\nWays to populate local data:\n- OfflineDataSync - download from server\n- Client Actions - Create/CreateOrUpdate local records at runtime\n- First-launch sync triggered by SyncOnLogin"
+  },
+  {
+    "id": 3,
+    "category": "Offline",
+    "topic": "Modeling Local Storage Data",
+    "topicColor": "#2980B9",
+    "question": "During a Read-Only sync, a developer needs to replace all local product records with fresh server data. Which auto-generated Local Entity action is most appropriate before re-inserting?",
+    "options": [
+      "A. Delete<Product> for each record individually",
+      "B. UpdateAll<Product> - overwrites all existing records",
+      "C. TruncateServer<Product> - clears both local and server data",
+      "D. DeleteAll<Product> - removes all records from the local table in one action"
+    ],
+    "correct": 3,
+    "explanation": "DeleteAll<Entity> is unique to Local Entities.\n\nCommon Read-Only sync pattern:\n1. Download fresh data from server\n2. DeleteAll<LocalProduct>() - clear local table\n3. Loop server records -> CreateLocalProduct() for each"
+  },
+  {
+    "id": 4,
+    "category": "Offline",
+    "topic": "Fetching Data From Local Storage",
+    "topicColor": "#1A6FA8",
+    "question": "A developer tries to write data to a Local Entity from a Server Action. What happens?",
+    "options": [
+      "A. It works - Server Actions can read and write local entities when the device is connected",
+      "B. It compiles but fails at runtime - Server Actions run on the server and cannot access the device's local storage",
+      "C. It throws a compile error in Service Studio immediately",
+      "D. It works only for Create operations, not Update or Delete"
+    ],
+    "correct": 1,
+    "explanation": "Server Actions run on the OutSystems SERVER - they have zero access to the SQLite/IndexedDB on the user's device.\n\nLocal Entity operations must happen in Client Actions or Screen Aggregates (read only)."
+  },
+  {
+    "id": 5,
+    "category": "Offline",
+    "topic": "Fetching Data From Local Storage",
+    "topicColor": "#1A6FA8",
+    "question": "What does GetNetworkType() return when a mobile device has no connectivity?",
+    "options": [
+      "A. 'offline'",
+      "B. False",
+      "C. 'none'",
+      "D. An empty string"
+    ],
+    "correct": 2,
+    "explanation": "GetNetworkType() returns: 'wifi', '4g', '3g', 'none', or 'unknown'.\n\nGetNetworkStatus() returns True/False (connected or not).\n\nUse GetNetworkType() to avoid syncing large payloads over mobile data."
+  },
+  {
+    "id": 6,
+    "category": "Offline",
+    "topic": "Fetching Data From Local Storage",
+    "topicColor": "#1A6FA8",
+    "question": "A screen has a Screen Aggregate with Fetch = 'Only on demand'. The user opens the screen. What does the user see initially?",
+    "options": [
+      "A. The screen renders immediately, but the aggregate data area is empty until RefreshData is called",
+      "B. A loading spinner until the aggregate completes",
+      "C. An error message because no aggregate ran",
+      "D. Data from the last time the screen was visited, cached automatically"
+    ],
+    "correct": 0,
+    "explanation": "Fetch = 'Only on demand':\n- Screen renders immediately on open\n- The aggregate does NOT run automatically\n- Data area is empty until you call RefreshData(<AggregateName>)"
+  },
+  {
+    "id": 7,
+    "category": "Offline",
+    "topic": "Offline Scenarios",
+    "topicColor": "#0D4F7A",
+    "question": "A user creates 10 records offline that have not been synced yet. They uninstall the app. What happens to those records?",
+    "options": [
+      "A. They are automatically synced to the server before uninstall completes",
+      "B. They are backed up to iCloud/Google Drive automatically",
+      "C. They remain on the device and are restored on reinstall",
+      "D. They are permanently lost - local storage is deleted when the app is uninstalled"
+    ],
+    "correct": 3,
+    "explanation": "Local storage is sandboxed per app and deleted on uninstall.\n\nPrevention:\n- Sync frequently (SyncOnResume, SyncOnOnline)\n- Show user a warning if unsynced records exist\n- Visual indicator of pending sync count"
+  },
+  {
+    "id": 8,
+    "category": "Offline",
+    "topic": "Offline Scenarios",
+    "topicColor": "#0D4F7A",
+    "question": "A developer uses GetNetworkStatus() inside OnRender to show/hide an offline banner. What is the problem with this approach?",
+    "options": [
+      "A. GetNetworkStatus() cannot be called from OnRender",
+      "B. OnRender fires on every re-render, making it wasteful; use the NetworkStatusChanged block for reactive connectivity detection instead",
+      "C. OnRender only fires once, so the banner will never update",
+      "D. GetNetworkStatus() only works inside Server Actions"
+    ],
+    "correct": 1,
+    "explanation": "Correct approach: NetworkStatusChanged block in the Layout, handle its event, update a local variable.\n\nOnRender fires on EVERY re-render - polling network status is wasteful and risks infinite render loops."
+  },
+  {
+    "id": 9,
+    "category": "Data Synchronization",
+    "topic": "Data Synchronization",
+    "topicColor": "#E74C3C",
+    "question": "RetryOnError = True and RetryIntervalInSeconds = 30 are set in OfflineDataSyncConfiguration. A sync fails due to a network error. What happens?",
+    "options": [
+      "A. The framework automatically retries the sync after 30 seconds",
+      "B. The sync is abandoned and the user must manually retry",
+      "C. The app restarts to clear the error state",
+      "D. RetryOnError only works for server-side exceptions, not network errors"
+    ],
+    "correct": 0,
+    "explanation": "RetryOnError = True: automatic retry on sync failure.\nRetryIntervalInSeconds = 30: wait 30 seconds between retries.\n\nBoth default to False/0 - you must enable explicitly."
+  },
+  {
+    "id": 10,
+    "category": "Data Synchronization",
+    "topic": "Data Synchronization",
+    "topicColor": "#E74C3C",
+    "question": "In the Read-Write With Conflict Detection pattern, what happens when two devices modified the same record offline?",
+    "options": [
+      "A. The last device to sync silently overwrites the other",
+      "B. Both versions are automatically merged field by field",
+      "C. A conflict is detected and the user is presented with a UI to choose which version to keep",
+      "D. The sync fails with an unhandled exception"
+    ],
+    "correct": 2,
+    "explanation": "Read-Write With Conflict Detection:\n- Detects when two devices edited the same record\n- Surfaces BOTH versions to the user\n- User explicitly chooses which version wins\n- No silent data loss"
+  },
+  {
+    "id": 11,
+    "category": "Data Synchronization",
+    "topic": "Data Synchronization",
+    "topicColor": "#E74C3C",
+    "question": "A developer stores the last successful sync timestamp in a Client Variable. During Read-Only Optimized sync, how is this value used?",
+    "options": [
+      "A. It is displayed to the user as 'Last synced: 2 hours ago'",
+      "B. It is sent to the server so only records modified after that timestamp are downloaded (delta sync)",
+      "C. It triggers SyncOnResume when the timestamp is older than 1 hour",
+      "D. It is used by OutSystems automatically - no developer action needed"
+    ],
+    "correct": 1,
+    "explanation": "Read-Only Optimized (delta sync) flow:\n1. Device stores LastSyncTimestamp\n2. On sync, send timestamp to server\n3. Server query: WHERE UpdatedOn > LastSyncTimestamp\n4. Only changed records returned\n5. Update LastSyncTimestamp to now"
+  },
+  {
+    "id": 12,
+    "category": "Data Synchronization",
+    "topic": "Data Synchronization",
+    "topicColor": "#E74C3C",
+    "question": "What is the purpose of the ServerDataSync Server Action in the OfflineDataSync folder?",
+    "options": [
+      "A. It runs on the device to read local entity data",
+      "B. It automatically configures SyncOnLogin and SyncOnOnline",
+      "C. It replaces the need for TriggerOfflineDataSync()",
+      "D. It runs on the server to process data sent from the device and return updated records during synchronization"
+    ],
+    "correct": 3,
+    "explanation": "Sync logic lives in TWO places:\n\nClient: OfflineDataSync - orchestrates sync, reads/writes local entities, calls ServerDataSync.\n\nServer: ServerDataSync - processes data on server DB, returns updated records."
+  },
+  {
+    "id": 13,
+    "category": "Data Synchronization",
+    "topic": "Data Synchronization",
+    "topicColor": "#E74C3C",
+    "question": "A sync completes successfully. Which event fires on the Layout block?",
+    "options": [
+      "A. OnSyncDone",
+      "B. OnSyncStart",
+      "C. OnAfterFetch",
+      "D. OnReady"
+    ],
+    "correct": 0,
+    "explanation": "Sync lifecycle events:\n- OnSyncStart - sync begins\n- OnSyncDone - sync completed successfully\n- OnSyncError - sync failed\n\nDo NOT call TriggerOfflineDataSync() inside OnSyncDone - creates an infinite sync loop."
+  },
+  {
+    "id": 14,
+    "category": "Mobile Plugins",
+    "topic": "Mobile Plugins",
+    "topicColor": "#8E44AD",
+    "question": "A developer needs to store large PDF files (5-20 MB each) for offline access. What is the recommended approach instead of storing them as Binary Data in a Local Entity?",
+    "options": [
+      "A. Compress the PDFs to under 1 MB and store as Binary Data anyway",
+      "B. Store the PDFs in Client Variables - they have no size limit",
+      "C. Use the File System Plugin (Forge) to save files on the device filesystem and store only the file path/URI as Text in the Local Entity",
+      "D. Use a Server Action to stream the PDF on demand even when offline"
+    ],
+    "correct": 2,
+    "explanation": "Large binary files offline - best practice:\n\nFile System Plugin: save file to device filesystem, store only the path/URI as Text in Local Entity, load on demand.\n\nBinary Data in Local Entity causes OOM crashes with multiple large files."
+  },
+  {
+    "id": 15,
+    "category": "Mobile Plugins",
+    "topic": "Mobile Plugins",
+    "topicColor": "#8E44AD",
+    "question": "A developer removes a Cordova plugin from an already published mobile app. What must happen for end users?",
+    "options": [
+      "A. The plugin is removed automatically via hotpatch on next app open",
+      "B. The plugin is disabled but remains installed until the user clears app data",
+      "C. No update needed - unused plugins are ignored at runtime",
+      "D. A Full Upgrade is required - users must install a new APK/IPA because plugins are part of the native shell"
+    ],
+    "correct": 3,
+    "explanation": "Plugin changes always require Full Upgrade:\n- Adding a plugin\n- Removing a plugin\n- Updating plugin version\n\nPlugins are compiled into the native shell (APK/IPA) - they cannot be changed via hotpatch."
+  },
+  {
+    "id": 16,
+    "category": "Logic",
+    "topic": "Infinite Scrolling",
+    "topicColor": "#27AE60",
+    "question": "A developer implements infinite scrolling but forgets to set the Screen Aggregate's Max Records to the MaxRecords local variable. The aggregate has no Max Records limit. What is the likely result?",
+    "options": [
+      "A. The list works correctly - OnScrollEnding handles pagination automatically",
+      "B. All records are loaded at once on screen open, causing slow performance and defeating the purpose of infinite scrolling",
+      "C. The aggregate returns zero records because MaxRecords is not connected",
+      "D. OutSystems automatically defaults Max Records to 20"
+    ],
+    "correct": 1,
+    "explanation": "Infinite scroll requires:\n1. Screen Aggregate Max Records = MaxRecords variable\n2. OnScrollEnding: if Count = MaxRecords -> increment -> RefreshData\n\nWithout step 1, the aggregate fetches ALL records on load."
+  },
+  {
+    "id": 17,
+    "category": "Logic",
+    "topic": "System Events",
+    "topicColor": "#16A085",
+    "question": "A screen has two Screen Aggregates (GetOrders and GetProducts), both Fetch = 'At start'. GetOrders finishes first. When does GetProducts' OnAfterFetch fire?",
+    "options": [
+      "A. It does not fire - only one OnAfterFetch per screen",
+      "B. It fires at the same time as GetOrders' OnAfterFetch",
+      "C. It only fires if GetOrders' OnAfterFetch calls RefreshData(GetProducts)",
+      "D. It fires independently when GetProducts completes - each aggregate has its own OnAfterFetch"
+    ],
+    "correct": 3,
+    "explanation": "When multiple aggregates run in parallel (Fetch = At start):\n- Each starts simultaneously\n- Each fires its OWN OnAfterFetch when it completes\n- They complete independently"
+  },
+  {
+    "id": 18,
+    "category": "Logic",
+    "topic": "Debugging",
+    "topicColor": "#2C3E50",
+    "question": "A developer uses chrome://inspect to debug an Android app. They can see the WebView HTML and JavaScript, but cannot browse the SQLite database. Why?",
+    "options": [
+      "A. chrome://inspect only exposes the WebView layer - the SQLite database is in the Native App Shell, which requires the Stetho Plugin to inspect",
+      "B. chrome://inspect does not work with OutSystems apps",
+      "C. The SQLite database is only accessible on iOS, not Android",
+      "D. The database is encrypted and cannot be inspected in any tool"
+    ],
+    "correct": 0,
+    "explanation": "chrome://inspect: WebView UI (HTML, CSS, JS), console logs, network.\n\nStetho Plugin: Native App Shell layer, SQLite database, SharedPreferences.\n\nUse both tools depending on what you need to inspect."
+  },
+  {
+    "id": 19,
+    "category": "Native App Generation",
+    "topic": "Native App Generation",
+    "topicColor": "#E67E22",
+    "question": "A developer needs to test breakpoints in client-side logic on a physical device. Which type of MABS build must be installed on the device?",
+    "options": [
+      "A. Release build - it includes debug symbols",
+      "B. Debug build - the Service Studio debugger only attaches to debug builds",
+      "C. Either build works - the debugger attaches to any installed app",
+      "D. PWA build - debugging only works in the browser"
+    ],
+    "correct": 1,
+    "explanation": "Debug build: Service Studio debugger can attach (USB/Wi-Fi), for development only.\n\nRelease build: signed for store/MDM distribution, debugger cannot attach."
+  },
+  {
+    "id": 20,
+    "category": "Native App Generation",
+    "topic": "Native App Generation",
+    "topicColor": "#E67E22",
+    "question": "A developer modifies the Cordova configuration of a mobile app (not just adding a plugin, but changing native module settings). What update type is required?",
+    "options": [
+      "A. Hotpatch - Cordova config is a web resource",
+      "B. No update - Cordova config is read at runtime from the server",
+      "C. Full Upgrade - changes to Cordova configuration require a new MABS native build",
+      "D. Partial update - only the changed config file is pushed OTA"
+    ],
+    "correct": 2,
+    "explanation": "Full Upgrade required for ANY change to the native shell:\n- Plugins\n- Cordova configuration\n- Extensibility Configurations (icons, splash, status bar)\n\nCordova config is compiled into the APK/IPA during MABS build."
+  }
+]

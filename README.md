@@ -1,6 +1,6 @@
 # OutSystems Mobile Specialist — Practice Exam
 
-Simulador interactivo para preparar el examen **OutSystems Mobile Specialist** con 4 sets de 20 preguntas cada uno (pesos oficiales del examen).
+Simulador interactivo para preparar el examen **OutSystems Mobile Specialist** con 6 sets de 20 preguntas cada uno (pesos oficiales del examen).
 
 ## Contenido
 
@@ -10,6 +10,8 @@ Simulador interactivo para preparar el examen **OutSystems Mobile Specialist** c
 | Set 3 | 20 | Verificado con documentación |
 | Set 4 | 20 | Escenarios prácticos |
 | Set 5 | 20 | Diagramas + escenarios |
+| Set 6 | 20 | Escenarios avanzados |
+| Set 7 | 20 | Escenarios avanzados |
 
 **Distribución:** Offline 40% · Data Sync 25% · Logic 15% · Plugins 10% · Native 10%
 
@@ -17,9 +19,7 @@ Simulador interactivo para preparar el examen **OutSystems Mobile Specialist** c
 
 ## Demo en línea
 
-Tras el deploy en GitHub Pages, la app estará en:
-
-`https://<tu-usuario>.github.io/outsystems-mobile-exam/`
+https://gditzel.github.io/mobile-outsystems/
 
 ## Desarrollo local
 
